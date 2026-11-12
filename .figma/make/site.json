@@ -1,0 +1,10 @@
+{
+  "description": "پلتفرم آموزش طراحی گرافیک برای هنرجویان فارسی‌زبان با دوره‌های پروژه‌محور، مسیر یادگیری، دستیار هوش مصنوعی و مدیریت نمونه‌کار.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}

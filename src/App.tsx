@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from "react"
 import Foundations from "./Foundations"
 
-type Page = "landing" | "dashboard" | "academies" | "academy" | "course" | "lesson" | "ai" | "portfolio" | "pricing" | "auth" | "profile" | "system"
+type Page = "landing" | "dashboard" | "academies" | "academy" | "foundations" | "course" | "lesson" | "ai" | "portfolio" | "pricing" | "auth" | "profile" | "system"
 
 type IconName = "home" | "grid" | "route" | "spark" | "briefcase" | "award" | "play" | "arrow" | "check" | "clock" | "book" | "user" | "search" | "bell" | "logout" | "lock" | "upload" | "send" | "crown" | "menu" | "close" | "chevron" | "heart" | "calendar" | "download"
 
@@ -509,7 +509,7 @@ function Landing({ go }: { go: (page: Page) => void }) {
               <button
                 className={`academy-card academy-${a.color}`}
                 key={a.id}
-                onClick={() => go("academy")}
+                onClick={() => go(a.id === "01" ? "foundations" : "academy")}
               >
                 <span className="academy-number">{a.id}</span>
                 <span className="academy-icon">{a.icon}</span>
@@ -904,7 +904,7 @@ function Academies({ go }: { go: (p: Page) => void }) {
           <button
             className={`academy-wide academy-${a.color}`}
             key={a.id}
-            onClick={() => go("academy")}
+            onClick={() => go(a.id === "01" ? "foundations" : "academy")}
           >
             <span className="academy-icon">{a.icon}</span>
             <div>
@@ -2088,7 +2088,8 @@ export default function App() {
     landing: <Landing go={go} />,
     dashboard: <Dashboard go={go} />,
     academies: <Academies go={go} />,
-    academy: <Foundations onBack={() => go("academies")} />,
+    academy: <Academy go={go} />,
+    foundations: <Foundations onBack={() => go("academies")} />,
     course: <Course go={go} />,
     lesson: <Lesson go={go} />,
     ai: <AiAssistant go={go} />,

@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from "react"
+import Foundations from "./Foundations"
 
 type Page = "landing" | "dashboard" | "academies" | "academy" | "course" | "lesson" | "ai" | "portfolio" | "pricing" | "auth" | "profile" | "system"
 
@@ -2087,7 +2088,7 @@ export default function App() {
     landing: <Landing go={go} />,
     dashboard: <Dashboard go={go} />,
     academies: <Academies go={go} />,
-    academy: <Academy go={go} />,
+    academy: <Foundations onBack={() => go("academies")} />,
     course: <Course go={go} />,
     lesson: <Lesson go={go} />,
     ai: <AiAssistant go={go} />,

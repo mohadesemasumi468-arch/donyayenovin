@@ -1,7 +1,8 @@
 import { useState, type ReactNode } from "react"
 import Foundations from "./Foundations"
+import SoftwareCourses from "./SoftwareCourses"
 
-type Page = "landing" | "dashboard" | "academies" | "academy" | "foundations" | "course" | "lesson" | "ai" | "portfolio" | "pricing" | "auth" | "profile" | "system"
+type Page = "landing" | "dashboard" | "academies" | "academy" | "foundations" | "software" | "course" | "lesson" | "ai" | "portfolio" | "pricing" | "auth" | "profile" | "system"
 
 type IconName = "home" | "grid" | "route" | "spark" | "briefcase" | "award" | "play" | "arrow" | "check" | "clock" | "book" | "user" | "search" | "bell" | "logout" | "lock" | "upload" | "send" | "crown" | "menu" | "close" | "chevron" | "heart" | "calendar" | "download"
 
@@ -357,6 +358,7 @@ function MarketingHeader({ go }: { go: (page: Page) => void }) {
         >
           نمونه‌کار هنرجوها
         </button>
+        <button onClick={() => { go("software"); setOpen(false) }}>نرم‌افزارها</button>
         <button
           onClick={() => {
             go("ai")
@@ -491,6 +493,8 @@ function Landing({ go }: { go: (page: Page) => void }) {
           <b>midjourney</b>
           <b>Canva</b>
         </section>
+
+        <div className="software-entry"><span>Photoshop و Illustrator را از پایه تا اجرای پروژه یاد بگیر.</span><Button variant="secondary" onClick={() => go("software")} icon="arrow">ورود به دوره‌های نرم‌افزاری</Button></div>
 
         <section className="section academies-preview">
           <div className="section-heading">
@@ -638,6 +642,7 @@ function Sidebar({ page, go }: { page: Page go: (p: Page) => void }) {
             {item.page === "ai" && <i className="nav-badge">AI</i>}
           </button>
         ))}
+        <button className={page === "software" ? "active" : ""} onClick={() => go("software")}><Icon name="grid" /><span>نرم‌افزارها</span></button>
       </nav>
       <div className="sidebar-upgrade">
         <span>
@@ -716,6 +721,7 @@ function Shell({
             <span>{item.label}</span>
           </button>
         ))}
+        <button onClick={() => go("software")} className={page === "software" ? "active" : ""}><Icon name="grid" /><span>نرم‌افزارها</span></button>
       </nav>
     </div>
   )
@@ -2090,6 +2096,7 @@ export default function App() {
     academies: <Academies go={go} />,
     academy: <Academy go={go} />,
     foundations: <Foundations onBack={() => go("academies")} />,
+    software: <SoftwareCourses />,
     course: <Course go={go} />,
     lesson: <Lesson go={go} />,
     ai: <AiAssistant go={go} />,

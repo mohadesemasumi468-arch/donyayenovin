@@ -513,7 +513,7 @@ function Landing({ go }: { go: (page: Page) => void }) {
               <button
                 className={`academy-card academy-${a.color}`}
                 key={a.id}
-                onClick={() => go(a.id === "01" ? "foundations" : "academy")}
+                onClick={() => go(a.id === "01" ? "foundations" : a.id === "02" ? "software" : "academy")}
               >
                 <span className="academy-number">{a.id}</span>
                 <span className="academy-icon">{a.icon}</span>
@@ -910,7 +910,7 @@ function Academies({ go }: { go: (p: Page) => void }) {
           <button
             className={`academy-wide academy-${a.color}`}
             key={a.id}
-            onClick={() => go(a.id === "01" ? "foundations" : "academy")}
+            onClick={() => go(a.id === "01" ? "foundations" : a.id === "02" ? "software" : "academy")}
           >
             <span className="academy-icon">{a.icon}</span>
             <div>

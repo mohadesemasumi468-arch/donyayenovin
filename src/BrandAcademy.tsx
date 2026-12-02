@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, type CSSProperties } from "react"
+import BrandTools, { practiceProjects } from "./BrandTools"
 
 type Lesson = { title: string; focus: string }
 type Chapter = {
@@ -161,13 +162,13 @@ const chapters: Chapter[] = [
   },
 ]
 
-type Progress = { done: string[]; last: number }
+type Progress = { done: string[]; last: number; started: boolean; scores: Record<string, number> }
 const key = "fad-visual-identity-academy-v1"
-const empty: Progress = { done: [], last: 0 }
+const empty: Progress = { done: [], last: 0, started: false, scores: {} }
 function loadProgress(): Progress {
   try {
     const raw = JSON.parse(localStorage.getItem(key) || "{}") as Partial<Progress>
-    return { done: Array.isArray(raw.done) ? raw.done : [], last: Number.isInteger(raw.last) ? Math.max(0, raw.last as number) : 0 }
+    return { done: Array.isArray(raw.done) ? raw.done : [], last: Number.isInteger(raw.last) ? Math.max(0, raw.last as number) : 0, started: Boolean(raw.started), scores: raw.scores && typeof raw.scores === "object" ? raw.scores as Record<string, number> : {} }
   } catch { return empty }
 }
 
@@ -185,6 +186,20 @@ function BrandVisual({ chapter }: { chapter: number }) {
   </div>
 }
 
+function chapterExam(chapter: Chapter) {
+  return [chapter.quiz, {
+    question: `کدام رویکرد در «${chapter.title}» با اصول این فصل سازگارتر است؟`,
+    choices: [chapter.good, chapter.bad, "انتخابی بدون توجه به مخاطب و محدودیت‌های اجرا"],
+    answer: 0,
+    why: chapter.tip,
+  }]
+}
+
+function BrandProjectPreview({ index }: { index: number }) {
+  const names = ["ریشه", "رَستا", "مِهرا", "دیگ‌دون", "هَماوا"]
+  return <div className={`brand-project-art brand-project-${index}`}><div className="brand-mock-card"><span className="brand-project-symbol">{["ر", "ر", "م", "د", "هـ"][index]}</span><b>{names[index]}</b><small>هویت از تجربه آغاز می‌شود</small></div><div className="brand-mock-package"><span>{names[index]}</span><i/><small>{["قهوهٔ روزانه", "ساخته‌شده برای ماندن", "مراقبت آگاهانه", "طعم خانه", "ساده‌تر همکاری کن"][index]}</small></div></div>
+}
+
 export default function BrandAcademy({ onBack }: { onBack: () => void }) {
   const [screen, setScreen] = useState<"overview" | "lesson">("overview")
   const [index, setIndex] = useState(0)
@@ -192,14 +207,19 @@ export default function BrandAcademy({ onBack }: { onBack: () => void }) {
   const [quizOpen, setQuizOpen] = useState(false)
   const [answer, setAnswer] = useState<number | null>(null)
   const [notice, setNotice] = useState("")
+  const [examChapter, setExamChapter] = useState<number | null>(null)
+  const [examAnswers, setExamAnswers] = useState<number[]>([])
+  const [examSubmitted, setExamSubmitted] = useState(false)
+  const [selectedProject, setSelectedProject] = useState<number | null>(null)
   const allLessons = useMemo(() => chapters.flatMap((chapter, chapterIndex) => chapter.lessons.map((lesson, lessonIndex) => ({ chapter, chapterIndex, lesson, lessonIndex, id: `${chapterIndex}-${lessonIndex}` }))), [])
   const current = allLessons[Math.min(index, allLessons.length - 1)]
   const percent = Math.round(progress.done.length / allLessons.length * 100)
+  const examQuestions = examChapter === null ? [] : chapterExam(chapters[examChapter])
 
   useEffect(() => setProgress(loadProgress()), [])
   useEffect(() => {
     if (screen !== "lesson") return
-    const next = { ...progress, last: index }
+    const next = { ...progress, last: index, started: true }
     setProgress(next)
     try { localStorage.setItem(key, JSON.stringify(next)) } catch { setNotice("ذخیره‌سازی مرورگر در دسترس نیست؛ پیشرفت فقط تا پایان این نشست می‌ماند.") }
   }, [screen, index])
@@ -211,22 +231,41 @@ export default function BrandAcademy({ onBack }: { onBack: () => void }) {
   }
   function markDone() {
     const done = progress.done.includes(current.id) ? progress.done : [...progress.done, current.id]
-    const next = { ...progress, done, last: index }
+    const next = { ...progress, done, last: index, started: true }
     setProgress(next)
     try { localStorage.setItem(key, JSON.stringify(next)); setNotice("درس تکمیل شد و پیشرفتت ذخیره شد.") }
     catch { setNotice("درس تکمیل شد؛ امکان ذخیره در مرورگر وجود نداشت.") }
+  }
+  function openExam(chapterIndex: number) {
+    setExamChapter(chapterIndex); setExamAnswers([]); setExamSubmitted(false)
+  }
+  function submitExam() {
+    if (examChapter === null || examAnswers.length !== examQuestions.length) return
+    const score = Math.round(examQuestions.reduce((sum, question, questionIndex) => sum + (examAnswers[questionIndex] === question.answer ? 1 : 0), 0) / examQuestions.length * 100)
+    const next = { ...progress, scores: { ...progress.scores, [examChapter]: score } }
+    setProgress(next); setExamSubmitted(true)
+    try { localStorage.setItem(key, JSON.stringify(next)) } catch { setNotice("امتیاز محاسبه شد؛ ذخیره‌سازی مرورگر در دسترس نیست.") }
+  }
+  function startProject(projectIndex: number) {
+    setSelectedProject(projectIndex)
+    openLesson(allLessons.findIndex((lesson) => lesson.chapterIndex === 8))
+    setNotice(`بریف «${practiceProjects[projectIndex].name}» را برای پروژهٔ پایانی انتخاب کن.`)
   }
 
   return <div className="foundations-page brand-academy-page" dir="rtl">
     <header className="foundations-top"><button className="foundation-back" onClick={screen === "lesson" ? () => setScreen("overview") : onBack}>← {screen === "lesson" ? "بازگشت به نقشهٔ راه" : "بازگشت به آکادمی‌ها"}</button><div className="foundation-brand"><span>FAD</span><small>آموزش طراحی</small></div><span className="foundation-top-label">مسیر یادگیری · هویت بصری</span></header>
     {screen === "overview" ? <div className="foundations-wrap">
       <section className="foundation-hero brand-hero"><div><span className="foundation-eyebrow">آکادمی تخصصی · از استراتژی تا راهنمای برند</span><h1>طراحی <em>هویت بصری</em></h1><p>یاد بگیر یک سیستم منسجم و کاربردی برای برند بسازی؛ از شناخت مخاطب و جایگاه تا لوگو، رنگ، کاربردها و Brand Guideline.</p><div className="foundation-meta"><span>۹ فصل</span><span>{allLessons.length} درس کاربردی</span><span>مبتدی تا پیشرفته</span></div></div><div className="foundation-art brand-hero-art"><i/><b/><span/><small>BRAND<br/>WITH<br/>PURPOSE</small></div></section>
-      <div className="foundation-progress-card"><div><b>پیشرفت مسیر</b><span>{progress.done.length} از {allLessons.length} درس تکمیل شده · {percent}٪</span></div><div className="foundation-track"><i style={{ width: `${percent}%` }}/></div>{progress.done.length > 0 && <button className="brand-resume" onClick={() => openLesson(progress.last)}>ادامه از آخرین درس ←</button>}</div>
+      <div className="foundation-progress-card"><div><b>پیشرفت مسیر</b><span>{progress.done.length} از {allLessons.length} درس تکمیل شده · {percent}٪</span></div><div className="foundation-track"><i style={{ width: `${percent}%` }}/></div>{progress.started && <button className="brand-resume" onClick={() => openLesson(progress.last)}>ادامه از آخرین درس ←</button>}</div>
       <section className="brand-intro"><div><span>چرا هویت بصری مهم است؟</span><h2>برندت را در هر نقطهٔ تماس قابل‌شناسایی کن</h2><p>هویت بصری کمک می‌کند مخاطب برند را تشخیص دهد، پیام را سریع‌تر بفهمد و تجربه‌ای یکپارچه از وب‌سایت و شبکه‌های اجتماعی تا بسته‌بندی و فضای فیزیکی داشته باشد. این دوره با یک برند فرضی به نام «سبزینه» مثال‌ها را قدم‌به‌قدم نشان می‌دهد.</p></div><BrandVisual chapter={0}/></section>
       <div className="brand-path-heading"><div><span>نقشهٔ راه آموزشی</span><h2>از شناخت تا ارائهٔ پروژه</h2></div><small>برای یادگیری بهتر، فصل‌ها را به‌ترتیب دنبال کن.</small></div>
       <div className="brand-chapter-grid">{chapters.map((chapter, chapterIndex) => <section className="brand-chapter-card" key={chapter.title}><div className="brand-chapter-card-head"><span>{String(chapterIndex + 1).padStart(2, "0")}</span><div><small>{chapter.level} · {chapter.lessons.length} درس</small><h3>{chapter.title}</h3></div><b>{chapter.lessons.filter((_, lessonIndex) => progress.done.includes(`${chapterIndex}-${lessonIndex}`)).length}/{chapter.lessons.length}</b></div><p>{chapter.intro}</p><div className="brand-chapter-lessons">{chapter.lessons.map((lesson, lessonIndex) => { const lessonIndexGlobal = allLessons.findIndex((item) => item.id === `${chapterIndex}-${lessonIndex}`); return <button key={lesson.title} onClick={() => openLesson(lessonIndexGlobal)}><span>{progress.done.includes(`${chapterIndex}-${lessonIndex}`) ? "✓" : String(lessonIndex + 1).padStart(2, "0")}</span><b>{lesson.title}</b><i>←</i></button> })}</div><button className="brand-open-chapter" onClick={() => openLesson(allLessons.findIndex((item) => item.chapterIndex === chapterIndex))}>شروع فصل ←</button></section>)}</div>
+      <section className="brand-exams"><div className="brand-path-heading"><div><span>سنجش یادگیری</span><h2>آزمون پایان فصل</h2></div><small>هر آزمون دو پرسش دارد؛ امتیاز هر فصل ذخیره می‌شود.</small></div><div className="brand-exam-grid">{chapters.map((chapter, chapterIndex) => <article key={chapter.title}><span>فصل {chapterIndex + 1}</span><b>{chapter.title}</b><small>{progress.scores[chapterIndex] === undefined ? "هنوز شرکت نکرده‌ای" : `آخرین امتیاز: ${progress.scores[chapterIndex]}٪`}</small><button onClick={() => openExam(chapterIndex)}>{progress.scores[chapterIndex] === undefined ? "شروع آزمون" : "آزمون دوباره"}</button></article>)}</div></section>
+      <BrandTools />
+      <section className="brand-practice-projects"><div className="brand-path-heading"><div><span>تمرین پروژه‌محور</span><h2>پنج بریف برای تمرین یک هویت منسجم</h2></div><small>برای هر پروژه، بریف، مخاطب، ویژگی‌ها و خروجی‌ها مشخص‌اند.</small></div><div className="brand-project-grid">{practiceProjects.map((project, projectIndex) => <article className="brand-project-card" key={project.name}><BrandProjectPreview index={projectIndex}/><div className="brand-project-copy"><span>{project.type}</span><h3>{project.name}</h3><p>{project.brief}</p><dl><dt>مخاطب هدف</dt><dd>{project.audience}</dd><dt>ویژگی‌های برند</dt><dd>{project.traits}</dd><dt>خروجی مورد انتظار</dt><dd>{project.deliverables}</dd></dl><button onClick={() => startProject(projectIndex)}>شروع این تمرین ←</button></div></article>)}</div></section>
       <section className="brand-capstone"><span>پروژهٔ پایانی</span><h2>از مسئله تا ارائهٔ یک هویت کامل</h2><p>در پایان مسیر، برای یک برند فرضی Brief، Moodboard، لوگو، سیستم رنگ و تایپ، عناصر گرافیکی، کاربردها و دفترچهٔ راهنما می‌سازی و تصمیم‌هایت را ارائه می‌کنی.</p><button onClick={() => openLesson(allLessons.length - 1)}>رفتن به پروژهٔ نهایی ←</button></section>
+      {examChapter !== null && <div className="brand-modal-backdrop" onClick={() => setExamChapter(null)}><section className="brand-exam-dialog" role="dialog" aria-modal="true" aria-labelledby="brand-exam-title" onClick={(event) => event.stopPropagation()}><button className="brand-modal-close" aria-label="بستن آزمون" onClick={() => setExamChapter(null)}>×</button><span>آزمون فصل {examChapter + 1}</span><h2 id="brand-exam-title">{chapters[examChapter].title}</h2><p>برای ثبت نتیجه، به هر دو پرسش پاسخ بده.</p>{examQuestions.map((question, questionIndex) => <fieldset className="brand-exam-question" key={question.question}><legend>{questionIndex + 1}. {question.question}</legend>{question.choices.map((choice, choiceIndex) => <label key={choice} className={examSubmitted ? (choiceIndex === question.answer ? "exam-right" : examAnswers[questionIndex] === choiceIndex ? "exam-wrong" : "") : ""}><input type="radio" name={`exam-${examChapter}-${questionIndex}`} checked={examAnswers[questionIndex] === choiceIndex} disabled={examSubmitted} onChange={() => setExamAnswers((old) => { const next = [...old]; next[questionIndex] = choiceIndex; return next })}/><span>{choice}</span></label>)}{examSubmitted && <small>{question.why}</small>}</fieldset>)}{examSubmitted ? <div className="brand-exam-result"><b>امتیاز این نوبت: {Math.round(examQuestions.reduce((sum, question, questionIndex) => sum + (examAnswers[questionIndex] === question.answer ? 1 : 0), 0) / examQuestions.length * 100)}٪</b><button onClick={() => { setExamAnswers([]); setExamSubmitted(false) }}>شرکت دوباره</button></div> : <button className="brand-tool-primary" disabled={examAnswers.length !== examQuestions.length} onClick={submitExam}>ثبت پاسخ و دیدن امتیاز</button>}</section></div>}
     </div> : <div className="foundations-wrap brand-lesson-wrap"><div className="brand-learning-layout"><aside className="foundation-sidebar brand-sidebar"><div className="foundation-sidebar-title"><div><b>نقشهٔ راه</b><small>هویت بصری · {percent}٪ تکمیل</small></div><span>{progress.done.length}/{allLessons.length}</span></div><div className="foundation-track"><i style={{ width: `${percent}%` }}/></div><nav className="foundation-lessons" aria-label="فهرست درس‌های هویت بصری">{chapters.map((chapter, chapterIndex) => <div key={chapter.title}><small className="brand-nav-chapter">فصل {chapterIndex + 1} · {chapter.title}</small>{chapter.lessons.map((lesson, lessonIndex) => { const itemIndex = allLessons.findIndex((item) => item.id === `${chapterIndex}-${lessonIndex}`); return <button key={lesson.title} className={`foundation-lesson-link ${index === itemIndex ? "selected" : ""}`} onClick={() => openLesson(itemIndex)}><span className="foundation-step">{progress.done.includes(`${chapterIndex}-${lessonIndex}`) ? "✓" : String(lessonIndex + 1).padStart(2, "0")}</span><span><b>{lesson.title}</b><small>{chapter.level}</small></span></button> })}</div>)}</nav></aside>
-      <main className="foundation-content"><div className="foundation-breadcrumb">آکادمی‌ها <span>›</span> هویت بصری <span>›</span> فصل {current.chapterIndex + 1} · درس {index + 1}</div><article className="foundation-article"><div className="foundation-article-head"><span className="foundation-chip">{current.chapter.level} · فصل {current.chapterIndex + 1}</span><span className="foundation-duration">درس {index + 1} از {allLessons.length}</span></div><h2>{current.lesson.title}</h2><p className="foundation-intro">{current.lesson.focus}</p><BrandVisual chapter={current.chapterIndex}/><section className="foundation-section"><h3>مفهوم و کاربرد</h3><p>{current.chapter.intro}</p><p>در این درس، «{current.lesson.title}» را برای برند فرضی سبزینه به یک تصمیم قابل‌اجرا تبدیل کن. ابتدا نیاز مخاطب و محل استفاده را مشخص کن؛ سپس انتخابت را با شخصیت برند، خوانایی و امکان تولید بسنج.</p></section><section className="foundation-section"><h3>مراحل اجرا</h3><ol>{current.chapter.steps.map((step) => <li key={step}>{step}</li>)}</ol></section><div className="brand-example-pair"><div className="brand-example-good"><b>✓ نمونهٔ درست</b><p>{current.chapter.good}</p></div><div className="brand-example-bad"><b>× نمونهٔ نادرست</b><p>{current.chapter.bad}</p></div></div><div className="foundation-takeaway"><b>نکتهٔ حرفه‌ای</b><p>{current.chapter.tip}</p></div><div className="foundation-exercise"><div><span>تمرین عملی</span><h3>حالا نوبت توست</h3></div><p>{current.chapter.exercise} در پایان، یک جمله بنویس که توضیح دهد این خروجی چگونه به وعده و شخصیت برند پاسخ می‌دهد.</p></div><div className="brand-summary"><b>جمع‌بندی درس</b><p>{current.chapter.summary}</p></div><section className="foundation-quiz"><div className="foundation-quiz-head"><div><span>مرور یادگیری</span><h3>آزمون کوتاه</h3></div><button onClick={() => { setQuizOpen((open) => !open); setAnswer(null) }}>{quizOpen ? "بستن آزمون" : "شروع آزمون"}</button></div>{quizOpen && <div className="foundation-question"><b>{current.chapter.quiz.question}</b><div className="foundation-choices">{current.chapter.quiz.choices.map((choice, choiceIndex) => <button key={choice} className={answer === choiceIndex ? (choiceIndex === current.chapter.quiz.answer ? "correct" : "incorrect") : ""} onClick={() => setAnswer(choiceIndex)}>{choice}</button>)}</div>{answer !== null && <p className={answer === current.chapter.quiz.answer ? "quiz-correct" : "quiz-incorrect"}>{answer === current.chapter.quiz.answer ? "پاسخ درست است. " : "این پاسخ درست نیست. "}{current.chapter.quiz.why}</p>}</div>}</section>{notice && <p className="foundation-notice" role="status">{notice}</p>}<div className="foundation-footer-actions"><button className="foundation-prev" disabled={index === 0} onClick={() => openLesson(index - 1)}>← درس قبلی</button><button className="foundation-done" onClick={markDone}>{progress.done.includes(current.id) ? "✓ درس تکمیل شده" : "علامت‌گذاری به‌عنوان تکمیل‌شده"}</button><button className="foundation-next" disabled={index === allLessons.length - 1} onClick={() => openLesson(index + 1)}>درس بعدی ←</button></div></article></main></div></div>}
+      <main className="foundation-content"><div className="foundation-breadcrumb">آکادمی‌ها <span>›</span> هویت بصری <span>›</span> فصل {current.chapterIndex + 1} · درس {index + 1}</div><article className="foundation-article"><div className="foundation-article-head"><span className="foundation-chip">{current.chapter.level} · فصل {current.chapterIndex + 1}</span><span className="foundation-duration">درس {index + 1} از {allLessons.length}</span></div><h2>{current.lesson.title}</h2><p className="foundation-intro">{current.lesson.focus}</p><BrandVisual chapter={current.chapterIndex}/><section className="foundation-section"><h3>مفهوم و کاربرد</h3><p>{current.chapter.intro}</p><p>در این درس، «{current.lesson.title}» را برای برند {selectedProject === null ? "فرضی سبزینه" : practiceProjects[selectedProject].name} به یک تصمیم قابل‌اجرا تبدیل کن. ابتدا نیاز مخاطب و محل استفاده را مشخص کن؛ سپس انتخابت را با شخصیت برند، خوانایی و امکان تولید بسنج.</p></section><section className="foundation-section"><h3>مراحل اجرا</h3><ol>{current.chapter.steps.map((step) => <li key={step}>{step}</li>)}</ol></section><div className="brand-example-pair"><div className="brand-example-good"><b>✓ نمونهٔ درست</b><p>{current.chapter.good}</p></div><div className="brand-example-bad"><b>× نمونهٔ نادرست</b><p>{current.chapter.bad}</p></div></div><div className="foundation-takeaway"><b>نکتهٔ حرفه‌ای</b><p>{current.chapter.tip}</p></div><div className="foundation-exercise"><div><span>تمرین عملی</span><h3>حالا نوبت توست</h3></div><p>{current.chapter.exercise} در پایان، یک جمله بنویس که توضیح دهد این خروجی چگونه به وعده و شخصیت برند پاسخ می‌دهد.</p></div><div className="brand-summary"><b>جمع‌بندی درس</b><p>{current.chapter.summary}</p></div><section className="foundation-quiz"><div className="foundation-quiz-head"><div><span>مرور یادگیری</span><h3>آزمون کوتاه</h3></div><button onClick={() => { setQuizOpen((open) => !open); setAnswer(null) }}>{quizOpen ? "بستن آزمون" : "شروع آزمون"}</button></div>{quizOpen && <div className="foundation-question"><b>{current.chapter.quiz.question}</b><div className="foundation-choices">{current.chapter.quiz.choices.map((choice, choiceIndex) => <button key={choice} className={answer === choiceIndex ? (choiceIndex === current.chapter.quiz.answer ? "correct" : "incorrect") : ""} onClick={() => setAnswer(choiceIndex)}>{choice}</button>)}</div>{answer !== null && <p className={answer === current.chapter.quiz.answer ? "quiz-correct" : "quiz-incorrect"}>{answer === current.chapter.quiz.answer ? "پاسخ درست است. " : "این پاسخ درست نیست. "}{current.chapter.quiz.why}</p>}</div>}</section>{notice && <p className="foundation-notice" role="status">{notice}</p>}<div className="foundation-footer-actions"><button className="foundation-prev" disabled={index === 0} onClick={() => openLesson(index - 1)}>← درس قبلی</button><button className="foundation-done" onClick={markDone}>{progress.done.includes(current.id) ? "✓ درس تکمیل شده" : "علامت‌گذاری به‌عنوان تکمیل‌شده"}</button><button className="foundation-next" disabled={index === allLessons.length - 1} onClick={() => openLesson(index + 1)}>درس بعدی ←</button></div></article></main></div></div>}
   </div>
 }

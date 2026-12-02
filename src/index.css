@@ -198,6 +198,16 @@ footer{min-height:95px;background:var(--ink);color:#8c8997;display:flex;align-it
 
 .brand-exam-question label.exam-wrong{background:#fff0ee;color:#9b413b}
 
+/* Free-position moodboard canvas */
+.moodboard-layout{position:relative;display:block;min-height:420px;height:clamp(360px,42vw,500px);overflow:hidden;touch-action:none;background-color:#f7f5ee;background-image:radial-gradient(#c9c3b5 1px,transparent 1px);background-size:18px 18px}
+.moodboard-layout figure{position:absolute;width:clamp(86px,30%,150px);height:clamp(88px,27%,126px);margin:0;box-shadow:0 7px 18px #25201824;cursor:grab;touch-action:none;user-select:none}
+.moodboard-layout figure:active,.moodboard-swatch:active{cursor:grabbing;z-index:5}
+.moodboard-layout figure img{pointer-events:none}
+.moodboard-layout figure figcaption{z-index:2;pointer-events:auto}
+.moodboard-swatch{position:absolute;width:clamp(58px,16%,84px);height:clamp(48px,13%,65px);cursor:grab;touch-action:none;user-select:none;box-shadow:0 5px 14px #25201820}
+.moodboard-empty{position:absolute;inset:35% 5% auto;min-height:80px}
+@media(max-width:560px){.moodboard-layout{height:390px;min-height:390px}.moodboard-layout figure{width:38%;height:105px}.moodboard-swatch{width:25%;height:55px}}
+
 
 .brand-academy-page .foundation-progress-card .brand-resume{margin-top:12px}
 @media(max-width:560px){.brand-academy-page .foundation-progress-card .brand-resume{width:100%}}

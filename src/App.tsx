@@ -1,8 +1,9 @@
 import { useState, type ReactNode } from "react"
 import Foundations from "./Foundations"
 import SoftwareCourses from "./SoftwareCourses"
+import BrandAcademy from "./BrandAcademy"
 
-type Page = "landing" | "dashboard" | "academies" | "academy" | "foundations" | "software" | "course" | "lesson" | "ai" | "portfolio" | "pricing" | "auth" | "profile" | "system"
+type Page = "landing" | "dashboard" | "academies" | "academy" | "foundations" | "software" | "identity" | "course" | "lesson" | "ai" | "portfolio" | "pricing" | "auth" | "profile" | "system"
 
 type IconName = "home" | "grid" | "route" | "spark" | "briefcase" | "award" | "play" | "arrow" | "check" | "clock" | "book" | "user" | "search" | "bell" | "logout" | "lock" | "upload" | "send" | "crown" | "menu" | "close" | "chevron" | "heart" | "calendar" | "download"
 
@@ -513,7 +514,7 @@ function Landing({ go }: { go: (page: Page) => void }) {
               <button
                 className={`academy-card academy-${a.color}`}
                 key={a.id}
-                onClick={() => go(a.id === "01" ? "foundations" : a.id === "02" ? "software" : "academy")}
+                onClick={() => go(a.id === "01" ? "foundations" : a.id === "02" ? "software" : a.id === "03" ? "identity" : "academy")}
               >
                 <span className="academy-number">{a.id}</span>
                 <span className="academy-icon">{a.icon}</span>
@@ -910,7 +911,7 @@ function Academies({ go }: { go: (p: Page) => void }) {
           <button
             className={`academy-wide academy-${a.color}`}
             key={a.id}
-            onClick={() => go(a.id === "01" ? "foundations" : a.id === "02" ? "software" : "academy")}
+            onClick={() => go(a.id === "01" ? "foundations" : a.id === "02" ? "software" : a.id === "03" ? "identity" : "academy")}
           >
             <span className="academy-icon">{a.icon}</span>
             <div>
@@ -2097,6 +2098,7 @@ export default function App() {
     academy: <Academy go={go} />,
     foundations: <Foundations onBack={() => go("academies")} />,
     software: <SoftwareCourses />,
+    identity: <BrandAcademy onBack={() => go("academies")} />,
     course: <Course go={go} />,
     lesson: <Lesson go={go} />,
     ai: <AiAssistant go={go} />,

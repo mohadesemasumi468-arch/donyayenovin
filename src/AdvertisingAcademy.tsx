@@ -2,6 +2,40 @@ import { useEffect, useMemo, useState } from "react"
 
 type Lesson = { title: string; focus: string; steps: string[]; good: string; bad: string; tip: string; exercise: string; quiz: { q: string; choices: string[]; answer: number; why: string } }
 type Chapter = { title: string; level: string; intro: string; lessons: Lesson[] }
+type GalleryItem = { title: string; category: string; alt: string; file: string; col?: number; row?: number }
+
+const galleryItems: GalleryItem[] = [
+  { title: "پوستر نمایشگاه هنر معاصر", category: "پوستر تبلیغاتی", alt: "پوستر چاپی مینیمال با فرم‌های هندسی قرمز و آبی روی دیوار گالری", file: "poster-gallery.png" },
+  { title: "بنر محصول دیجیتال", category: "بنر تبلیغاتی", alt: "چیدمان تبلیغاتی هدفون و بلندگوی هوشمند در استودیوی فیروزه‌ای", file: "gallery-contact-sheet.png", col: 2, row: 0 },
+  { title: "کمپین سرم مراقبت پوست", category: "تبلیغات محصول", alt: "بطری سرم شیشه‌ای در کنار گل سفید و برگ سبز روی سنگ مرمر", file: "gallery-contact-sheet.png", col: 0, row: 0 },
+  { title: "قالب تبلیغ شبکهٔ اجتماعی", category: "تبلیغات شبکه‌های اجتماعی", alt: "نمای گوشی با چیدمان رنگی انتزاعی برای پست اجتماعی بدون نوشتهٔ ناخوانا", file: "gallery-contact-sheet.png", col: 1, row: 0 },
+  { title: "بروشور سه‌لتی چاپی", category: "تراکت و بروشور", alt: "بروشور سه‌لتی آبی و سفید روی میز کار استودیو", file: "gallery-contact-sheet.png", col: 0, row: 1 },
+  { title: "بیلبورد شهری", category: "تبلیغات محیطی", alt: "بیلبورد بزرگ شهری با گرافیک انتزاعی نارنجی و بدون نوشته", file: "gallery-contact-sheet.png", col: 1, row: 1 },
+  { title: "خانوادهٔ بصری کمپین", category: "کمپین‌های تبلیغاتی", alt: "چیدمان هماهنگ پوستر و نمایشگرهای دیجیتال در یک زبان بصری بنفش", file: "gallery-contact-sheet.png", col: 2, row: 1 },
+]
+
+const projectBriefs = [
+  { id: "cafe", title: "تبلیغ یک کافه", image: 0, alt: "لاتهٔ زعفرانی و کروسان روی میز مرمری در کافه‌ای روشن", goal: "افزایش مراجعهٔ صبحگاهی و معرفی نوشیدنی فصلی", audience: "کارمندان و دانشجویان ۲۰ تا ۳۵ سال در محدودهٔ کافه", message: "شروع روز با لاتهٔ زعفرانی تازه", style: "گرم، صمیمی و طبیعی؛ نور صبح و رنگ‌های کرم و زعفرانی", deliverable: "پوستر A3، استوری عمودی و بنر نقشهٔ آنلاین" },
+  { id: "cosmetics", title: "تبلیغ محصول آرایشی", image: 1, alt: "سرم و کرم مراقبت پوست در صحنهٔ تبلیغاتی صورتی و کرم", goal: "معرفی سرم آبرسان جدید با تأکید بر بافت و ترکیبات", audience: "مخاطبان بزرگسال علاقه‌مند به مراقبت روزانهٔ پوست", message: "آبرسانی روزانه با فرمولی سبک", style: "پاکیزه و لوکس، نور نرم، شیشه و طیف رز و عاجی", deliverable: "پست محصول، استوری معرفی و بنر فروشگاه" },
+  { id: "fashion", title: "تبلیغ برند پوشاک", image: 2, alt: "مدل با مانتوی کتان خنثی در استودیوی مینیمال", goal: "معرفی کالکشن کتان فصل جدید و هدایت به صفحهٔ خرید", audience: "خریداران ۲۰ تا ۴۰ سال علاقه‌مند به پوشاک روزمرهٔ باکیفیت", message: "سادگی‌ای که هر روز می‌پوشی", style: "ادیتوریال مینیمال، بافت پارچه و رنگ‌های خاکی", deliverable: "پوستر ویترین، پست معرفی کالکشن و بنر سایت" },
+  { id: "restaurant", title: "تبلیغ یک رستوران", image: 3, alt: "چلوکباب زعفرانی با سبزی تازه روی سفرهٔ ایرانی", goal: "افزایش رزرو شام آخر هفته و معرفی منوی ویژه", audience: "زوج‌ها و خانواده‌های محلی که به غذای ایرانی علاقه دارند", message: "طعم اصیل برای دورهمی آخر هفته", style: "اشتهابرانگیز و مهمان‌نواز، نور گرم و رنگ طبیعی غذا", deliverable: "پوستر ورودی، پست منو و استوری رزرو" },
+  { id: "ecommerce", title: "تبلیغ فروشگاه اینترنتی", image: 4, alt: "بلندگوی هوشمند، تلفن و بسته‌بندی ساده روی زمینهٔ استودیویی فیروزه‌ای", goal: "افزایش کلیک روی پیشنهاد ویژهٔ کالای خانهٔ هوشمند", audience: "خریداران آنلاین فناوری و لوازم خانهٔ هوشمند", message: "خانه‌ات را هوشمندتر کن؛ پیشنهاد محدود این هفته", style: "مدرن و دقیق، فیروزه‌ای تیره با نور استودیویی", deliverable: "بنر دسکتاپ و موبایل، پست فروش و کارت پیشنهاد" },
+  { id: "art-event", title: "تبلیغ رویداد هنری", image: 5, alt: "صحنهٔ تئاتر معاصر با نور نمایشی و اثر هنری انتزاعی", goal: "فروش بلیت و انتقال فضای تجربهٔ اجرایی", audience: "علاقه‌مندان ۱۸ تا ۴۰ سال به هنرهای اجرایی و نمایشگاه", message: "یک شب برای دیدن جهان از زاویه‌ای تازه", style: "دراماتیک و فرهنگی، نور صحنه و رنگ‌های عمیق", deliverable: "پوستر رویداد، استوری شمارش معکوس و بنر ثبت‌نام" },
+]
+
+const galleryCategories = ["همه", ...galleryItems.map((item) => item.category)]
+const adBase = `${import.meta.env.BASE_URL}advertising/`
+function SpritePhoto({ file, col = 0, row = 0, alt, className = "" }: { file: string; col?: number; row?: number; alt: string; className?: string }) {
+  const sprite = file.includes("contact-sheet")
+  return <div role="img" aria-label={alt} className={`ad-photo ${className}`} style={{ backgroundImage: `url("${adBase}${file}")`, backgroundSize: sprite ? "300% 200%" : "cover", backgroundPosition: sprite ? `${col * 50}% ${row * 100}%` : "center" }} />
+}
+
+function LessonVisual({ chapterIndex, title }: { chapterIndex: number; title: string }) {
+  const labels = [
+    ["مخاطب", "پیام", "رسانه", "اقدام"], ["نقطهٔ کانونی", "تیتر", "تصویر", "جزئیات"], ["تیتر", "تصویر قهرمان", "اطلاعات", "اقدام"], ["پیشنهاد", "محصول", "دکمه"], ["قالب", "پیام", "تعامل"], ["محصول", "نور", "پس‌زمینه"], ["فایل", "حاشیهٔ امن", "برش"], ["ایده", "رسانه", "تداوم"], ["بریف", "طراحی", "تحویل"],
+  ][chapterIndex] ?? ["هدف", "مخاطب", "پیام"]
+  return <div className={`ad-lesson-visual ad-lesson-visual-${chapterIndex}`} role="img" aria-label={`نمودار آموزشی مرتبط با درس ${title}`}><small>نقشهٔ تصویری درس</small><div>{labels.map((label, i) => <span key={label}><b>{String(i + 1).padStart(2, "0")}</b>{label}</span>)}</div></div>
+}
 
 const chapterSeed: { title: string; level: string; intro: string; lessons: [string, string][] }[] = [
   { title: "آشنایی با طراحی تبلیغاتی", level: "مبتدی", intro: "طراحی تبلیغاتی ارتباطی هدفمند است: باید در زمان محدود توجه مخاطب را جلب کند، یک پیام روشن برساند و او را به اقدام مناسبی دعوت کند.", lessons: [
@@ -49,46 +83,207 @@ const chapters: Chapter[] = chapterSeed.map((chapter, chapterIndex) => ({
   })),
 }))
 
-type Progress = { done: string[]; last: number; started: boolean }
+type Progress = { done: string[]; last: number; started: boolean; scores: Record<string, number> }
 const progressKey = "fad-advertising-academy-v1"
 function readProgress(): Progress {
-  try { const value = JSON.parse(localStorage.getItem(progressKey) || "{}") as Partial<Progress>; return { done: Array.isArray(value.done) ? value.done : [], last: Number.isInteger(value.last) ? Math.max(0, value.last as number) : 0, started: Boolean(value.started) } } catch { return { done: [], last: 0, started: false } }
+  try { const value = JSON.parse(localStorage.getItem(progressKey) || "{}") as Partial<Progress>; return { done: Array.isArray(value.done) ? value.done : [], last: Number.isInteger(value.last) ? Math.max(0, value.last as number) : 0, started: Boolean(value.started), scores: value.scores && typeof value.scores === "object" ? value.scores : {} } } catch { return { done: [], last: 0, started: false, scores: {} } }
 }
 
-const projects = ["پوستر رویداد", "بنر فروش", "مجموعه شبکه اجتماعی", "تبلیغ محصول", "چاپ و محیطی", "کمپین خلاقانه"]
+type ExamQuestion = { q: string; choices: string[]; answer: number; why: string }
+const chapterExams: ExamQuestion[][] = [
+  [
+    { q: "پیش از انتخاب سبک بصری تبلیغ، کدام مورد باید روشن باشد؟", choices: ["هدف و مخاطب", "افکت‌های نرم‌افزار", "ترند رنگ روز"], answer: 0, why: "هدف و مخاطب معیار تصمیم‌های تصویری و رسانه‌ای‌اند." },
+    { q: "برای مقایسهٔ تبلیغ موفق، چه چیزی را کنار ظاهر بررسی می‌کنی؟", choices: ["فقط تعداد رنگ‌ها", "زمینهٔ انتشار و واکنش مورد انتظار", "نام طراح"], answer: 1, why: "اثر تبلیغ به زمینه، مخاطب و هدف وابسته است." },
+    { q: "هدف بهتر برای یک آگهی ثبت‌نام کدام است؟", choices: ["زیباتر شدن صفحه", "ثبت‌نام ۱۰۰ نفر تا تاریخ مشخص", "استفاده از سه تصویر"], answer: 1, why: "هدف روشن و قابل‌اندازه‌گیری کمک می‌کند نتیجه ارزیابی شود." },
+  ],
+  [
+    { q: "اگر همهٔ عناصر پررنگ باشند چه مشکلی پیش می‌آید؟", choices: ["نقطهٔ کانونی از بین می‌رود", "کنتراست بیشتر می‌شود", "متن خودبه‌خود کوتاه می‌شود"], answer: 0, why: "رقابت بصری مسیر نگاه را مبهم می‌کند." },
+    { q: "فضای منفی چه نقشی دارد؟", choices: ["فقط پرکردن صفحه", "ایجاد تنفس و تمرکز", "جایگزینی همیشگی تصویر"], answer: 1, why: "فضای خالی به خوانایی و اولویت‌بندی کمک می‌کند." },
+    { q: "برای بررسی سلسله‌مراتب کدام روش مفید است؟", choices: ["دیدن طرح در اندازهٔ واقعی و کوچک", "افزودن سایه به همهٔ متن‌ها", "چاپ فقط لوگو"], answer: 0, why: "نمایش کوچک آشکار می‌کند چه چیزی اول دیده می‌شود." },
+  ],
+  [
+    { q: "کدام اطلاعات در پوستر رویداد باید به‌راحتی پیدا شود؟", choices: ["نام، زمان و مکان", "تاریخچهٔ کامل برگزارکننده", "همهٔ جزئیات پشت‌صحنه"], answer: 0, why: "اطلاعات تصمیم‌گیری مخاطب اولویت دارد." },
+    { q: "تصویر قهرمان پوستر باید چه کند؟", choices: ["پیام را تقویت کند", "فضای متن را کاملاً بگیرد", "با تیتر رقابت کند"], answer: 0, why: "تصویر باید به فهم و یادآوری پیام کمک کند." },
+    { q: "چرا پوستر را در فاصلهٔ واقعی می‌سنجیم؟", choices: ["برای ارزیابی خوانایی در محل مشاهده", "برای تغییر اندازهٔ فایل", "برای انتخاب چاپخانه"], answer: 0, why: "پوستر معمولاً از فاصله دیده می‌شود." },
+  ],
+  [
+    { q: "پیش از طراحی بنر، چه چیزی را باید از محل انتشار گرفت؟", choices: ["ابعاد و نسبت تصویر", "نام فونت طراح", "تعداد پست‌های قبلی"], answer: 0, why: "قالب و محدودیت برش به جایگاه انتشار وابسته است." },
+    { q: "CTA بنر فروش باید به کجا برسد؟", choices: ["صفحهٔ مرتبط با همان پیشنهاد", "صفحهٔ اصلی تصادفی", "یک فایل تصویری"], answer: 0, why: "وعدهٔ بنر و مقصد کلیک باید هماهنگ باشند." },
+    { q: "در بنر متحرک چه چیزی مهم است؟", choices: ["زمان کافی برای خواندن", "حرکت دائمی همهٔ اجزا", "پنهان‌کردن نسخهٔ ثابت"], answer: 0, why: "انیمیشن نباید خواندن پیام را مختل کند." },
+  ],
+  [
+    { q: "در استوری تبلیغاتی چه بخشی باید برای رابط برنامه خالی بماند؟", choices: ["ناحیهٔ امن بالا و پایین", "تمام مرکز تصویر", "نام محصول"], answer: 0, why: "رابط پلتفرم ممکن است روی لبه‌های قاب قرار بگیرد." },
+    { q: "هر اسلاید کاروسل بهتر است چه نقشی داشته باشد؟", choices: ["یک گام مشخص از روایت", "تکرار یکسان همهٔ متن‌ها", "نمایش چند CTA نامرتبط"], answer: 0, why: "توالی روشن، دنبال‌کردن پیام را آسان می‌کند." },
+    { q: "یکپارچگی کمپین از چه چیزی می‌آید؟", choices: ["قواعد مشترک و محتوای متناسب با قالب", "یک فایل کشیده‌شده برای همه‌جا", "حذف نشان برند"], answer: 0, why: "زبان ثابت همراه با بازچینی متناسب، خانوادهٔ بصری می‌سازد." },
+  ],
+  [
+    { q: "در فتومونتاژ محصول، سایه باید با چه چیزی هماهنگ باشد؟", choices: ["جهت و کیفیت نور صحنه", "رنگ متن CTA", "ابعاد فایل"], answer: 0, why: "ناهماهنگی سایه باعث شناور دیده‌شدن محصول می‌شود." },
+    { q: "برای تبلیغ خوراکی کدام اصل مهم است؟", choices: ["نمایش طبیعی بافت و رنگ", "تغییر دلخواه رنگ غذا", "حذف مقیاس ظرف"], answer: 0, why: "تصویر باید اشتهابرانگیز و در عین حال صادقانه باشد." },
+    { q: "چرا ادعای محصول باید دقیق باشد؟", choices: ["برای جلوگیری از برداشت گمراه‌کننده", "برای پرکردن فضای خالی", "برای افزایش تعداد رنگ‌ها"], answer: 0, why: "تبلیغ باید ویژگی واقعی محصول را بازنمایی کند." },
+  ],
+  [
+    { q: "تنظیمات رنگ و PDF چاپ را با چه کسی هماهنگ می‌کنی؟", choices: ["چاپخانهٔ سفارش‌دهنده", "مخاطبان شبکهٔ اجتماعی", "سازندهٔ فونت"], answer: 0, why: "پروفایل و خروجی مناسب به تجهیزات چاپ وابسته است." },
+    { q: "Bleed برای چیست؟", choices: ["پوشش ناحیهٔ برش برای جلوگیری از لبهٔ سفید", "زیادکردن اندازهٔ تیتر", "فشرده‌سازی تصویر"], answer: 0, why: "اضافه‌برش هنگام برش نهایی از نمایان‌شدن حاشیهٔ سفید جلوگیری می‌کند." },
+    { q: "در بیلبورد چرا متن را کوتاه نگه می‌داریم؟", choices: ["مخاطب هنگام عبور زمان کمی دارد", "فایل باید RGB باشد", "بیلبورد به تصویر نیاز ندارد"], answer: 0, why: "فاصله و سرعت مشاهده، زمان خواندن را محدود می‌کند." },
+  ],
+  [
+    { q: "ایدهٔ کمپین باید از کجا آغاز شود؟", choices: ["مسئله و بینش مخاطب", "افکت محبوب طراح", "رنگ تصادفی"], answer: 0, why: "ایدهٔ مؤثر به مسئلهٔ واقعی و نیاز مخاطب پاسخ می‌دهد." },
+    { q: "چگونه خروجی‌های کمپین را هماهنگ نگه می‌داریم؟", choices: ["ایده و قواعد مشترک همراه با نقش رسانه‌ای جدا", "استفاده از فایل کاملاً یکسان", "تغییر کامل سبک در هر قالب"], answer: 0, why: "یکپارچگی به معنی سازگاری است، نه کپی‌کردن بی‌تغییر." },
+    { q: "در تحلیل تبلیغ رقبا چه کاری درست است؟", choices: ["شناخت فرصت تمایز بدون تقلید", "کپی‌کردن عین طرح", "نادیده‌گرفتن مخاطب"], answer: 0, why: "تحلیل برای یافتن فرصت است، نه بازتولید دارایی دیگران." },
+  ],
+  [
+    { q: "چه زمانی پروژهٔ نهایی آمادهٔ تحویل است؟", choices: ["وقتی همهٔ خروجی‌ها با Brief و رسانه هماهنگ‌اند", "وقتی فقط پوستر کامل شده", "وقتی فایل‌ها نام ندارند"], answer: 0, why: "پروژه باید مجموعه‌ای منسجم و قابل‌استفاده باشد." },
+    { q: "چرا نسخه‌های چاپ و دیجیتال را جداگانه می‌سنجیم؟", choices: ["ابعاد، رنگ و رفتار رسانه متفاوت‌اند", "چون لوگو در چاپ حذف می‌شود", "برای افزایش تعداد فایل‌ها"], answer: 0, why: "هر رسانه محدودیت فنی و موقعیت دیدن خودش را دارد." },
+    { q: "برای ارائهٔ حرفه‌ای چه چیزی را ثبت می‌کنی؟", choices: ["Brief، دلیل تصمیم‌ها و مشخصات تحویل", "فقط تصویر نهایی", "فقط نام نرم‌افزار"], answer: 0, why: "فرایند و فایل‌های درست، ارزیابی و تحویل را قابل‌پیگیری می‌کنند." },
+  ],
+]
+
 function AdArtwork({ variant = 0 }: { variant?: number }) {
   return <div className={`ad-artwork ad-artwork-${variant % 6}`} aria-label="نمونهٔ بصری آموزشی تبلیغات"><span className="ad-art-orbit"/><div className="ad-art-copy"><small>کمپین · دنیای نوین</small><b>{["یک قدم تازه", "وقت انتخابه", "ایده را ببین", "روشن‌تر زندگی کن", "فرصت محدود", "با هم بسازیم"][variant % 6]}</b><i>پیام روشن · اقدام مشخص</i></div><div className="ad-art-object"><span>٪</span></div><label>مشاهدهٔ پیشنهاد ←</label></div>
 }
 
+const designFormats = [
+  { id: "post", title: "پست عمودی شبکهٔ اجتماعی", width: 1080, height: 1350, unit: "px", note: "برای فید؛ مشخصات نهایی را با پلتفرم انتشار تطبیق بده." },
+  { id: "story", title: "استوری و ریلز", width: 1080, height: 1920, unit: "px", note: "حریم امن رابط برنامه را در بالا و پایین حفظ کن." },
+  { id: "banner", title: "بنر وب", width: 1200, height: 400, unit: "px", note: "ابعاد جایگاه نهایی سایت ممکن است متفاوت باشد." },
+  { id: "a4", title: "A4 چاپی در ۳۰۰ dpi", width: 2480, height: 3508, unit: "px", note: "Bleed و پروفایل رنگ را از چاپخانه بگیر." },
+  { id: "billboard", title: "بیلبورد نمونه", width: 600, height: 200, unit: "cm نسبت ۳:۱", note: "ابعاد واقعی و نسبت فایل را با سازندهٔ سازه هماهنگ کن." },
+]
+
+function parseColor(hex: string) {
+  const normalized = hex.replace("#", "")
+  const value = normalized.length === 3 ? normalized.split("").map((part) => part + part).join("") : normalized
+  const number = Number.parseInt(value, 16)
+  return { r: number >> 16 & 255, g: number >> 8 & 255, b: number & 255 }
+}
+function luminance(hex: string) {
+  const { r, g, b } = parseColor(hex)
+  const channels = [r, g, b].map((channel) => { const value = channel / 255; return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4 })
+  return channels[0] * 0.2126 + channels[1] * 0.7152 + channels[2] * 0.0722
+}
+function contrastRatio(first: string, second: string) {
+  const values = [luminance(first), luminance(second)].sort((a, b) => b - a)
+  return (values[0] + 0.05) / (values[1] + 0.05)
+}
+function hslToHex(h: number, s: number, l: number) {
+  const k = (n: number) => (n + h / 30) % 12
+  const a = s * Math.min(l, 1 - l)
+  const f = (n: number) => { const color = l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1))); return Math.round(255 * color).toString(16).padStart(2, "0") }
+  return `#${f(0)}${f(8)}${f(4)}`
+}
+function relatedPalette(hex: string) {
+  const { r, g, b } = parseColor(hex)
+  const red = r / 255; const green = g / 255; const blue = b / 255
+  const max = Math.max(red, green, blue); const min = Math.min(red, green, blue); const delta = max - min
+  let hue = 0
+  if (delta) hue = max === red ? ((green - blue) / delta) % 6 : max === green ? (blue - red) / delta + 2 : (red - green) / delta + 4
+  hue = (hue * 60 + 360) % 360
+  const light = (max + min) / 2
+  const saturation = delta === 0 ? 0 : delta / (1 - Math.abs(2 * light - 1))
+  return [hex, hslToHex((hue + 180) % 360, saturation, light), hslToHex((hue + 30) % 360, saturation, light), hslToHex((hue + 210) % 360, Math.max(0.25, saturation * 0.72), Math.min(0.78, light + 0.12))]
+}
+
 export default function AdvertisingAcademy({ onBack }: { onBack: () => void }) {
-  const [screen, setScreen] = useState<"overview" | "lesson">("overview")
+  const [screen, setScreen] = useState<"overview" | "lesson" | "exam">("overview")
   const [index, setIndex] = useState(0)
-  const [progress, setProgress] = useState<Progress>({ done: [], last: 0, started: false })
+  const [progress, setProgress] = useState<Progress>(() => readProgress())
   const [answer, setAnswer] = useState<number | null>(null)
+  const [examChapter, setExamChapter] = useState(0)
+  const [examAnswers, setExamAnswers] = useState<Record<number, number>>({})
+  const [examSubmitted, setExamSubmitted] = useState(false)
+  const [galleryCategory, setGalleryCategory] = useState("همه")
+  const [selectedImage, setSelectedImage] = useState<GalleryItem | null>(null)
+  const [formatId, setFormatId] = useState("story")
+  const [brandColor, setBrandColor] = useState("#9b3e5b")
+  const [textColor, setTextColor] = useState("#ffffff")
+  const [backgroundColor, setBackgroundColor] = useState("#9b3e5b")
+  const [checklist, setChecklist] = useState<boolean[]>(() => {
+    try { const value = JSON.parse(localStorage.getItem("fad-advertising-checklist-v1") || "null"); return Array.isArray(value) && value.length === 5 ? value : [false, false, false, false, false] } catch { return [false, false, false, false, false] }
+  })
+  const [projectDrafts, setProjectDrafts] = useState<Record<string, { idea: string; notes: string }>>(() => {
+    try { const saved = JSON.parse(localStorage.getItem("fad-advertising-project-drafts-v1") || "{}"); return saved && typeof saved === "object" && !Array.isArray(saved) ? saved : {} } catch { return {} }
+  })
+  const [saveNotice, setSaveNotice] = useState("")
   const [search, setSearch] = useState("")
   const [notice, setNotice] = useState("")
   const lessons = useMemo(() => chapters.flatMap((chapter, chapterIndex) => chapter.lessons.map((lesson, lessonIndex) => ({ chapter, chapterIndex, lesson, lessonIndex, id: `${chapterIndex}-${lessonIndex}` }))), [])
   const current = lessons[Math.min(index, lessons.length - 1)]
   const percent = Math.round(progress.done.length / lessons.length * 100)
+  const selectedFormat = designFormats.find((format) => format.id === formatId) ?? designFormats[0]
+  const ratio = contrastRatio(textColor, backgroundColor)
+  const generatedPalette = useMemo(() => relatedPalette(brandColor), [brandColor])
+  const matchingGallery = galleryCategory === "همه" ? galleryItems : galleryItems.filter((item) => item.category === galleryCategory)
 
-  useEffect(() => setProgress(readProgress()), [])
-  useEffect(() => { if (screen !== "lesson") return; const next = { ...progress, last: index, started: true }; setProgress(next); try { localStorage.setItem(progressKey, JSON.stringify(next)) } catch { setNotice("ذخیرهٔ مرورگر در دسترس نیست؛ پیشرفت تا پایان این نشست می‌ماند.") } }, [screen, index])
+  useEffect(() => { try { localStorage.setItem(progressKey, JSON.stringify(progress)) } catch { setNotice("ذخیره‌سازی پیشرفت در این مرورگر در دسترس نیست.") } }, [progress])
+  useEffect(() => { try { localStorage.setItem("fad-advertising-project-drafts-v1", JSON.stringify(projectDrafts)) } catch { setSaveNotice("ذخیرهٔ پروژه در این مرورگر در دسترس نیست.") } }, [projectDrafts])
+  useEffect(() => { try { localStorage.setItem("fad-advertising-checklist-v1", JSON.stringify(checklist)) } catch { /* Checklist remains available for this visit. */ } }, [checklist])
+  useEffect(() => {
+    if (!selectedImage) return
+    const closeOnEscape = (event: KeyboardEvent) => { if (event.key === "Escape") setSelectedImage(null) }
+    window.addEventListener("keydown", closeOnEscape)
+    return () => window.removeEventListener("keydown", closeOnEscape)
+  }, [selectedImage])
 
-  function openLesson(nextIndex: number) { setIndex(Math.max(0, Math.min(nextIndex, lessons.length - 1))); setScreen("lesson"); setAnswer(null); setNotice(""); window.scrollTo({ top: 0, behavior: "smooth" }) }
-  function markDone() { const done = progress.done.includes(current.id) ? progress.done : [...progress.done, current.id]; const next = { ...progress, done, last: index, started: true }; setProgress(next); try { localStorage.setItem(progressKey, JSON.stringify(next)); setNotice("درس تکمیل و پیشرفتت ذخیره شد.") } catch { setNotice("درس تکمیل شد؛ ذخیره‌سازی مرورگر در دسترس نیست.") } }
+  function openLesson(nextIndex: number) {
+    const safeIndex = Math.max(0, Math.min(nextIndex, lessons.length - 1))
+    setIndex(safeIndex)
+    setProgress((previous) => ({ ...previous, last: safeIndex, started: true }))
+    setScreen("lesson"); setAnswer(null); setNotice(""); window.scrollTo({ top: 0, behavior: "smooth" })
+  }
+  function openExam(chapterIndex: number) {
+    setExamChapter(chapterIndex); setExamAnswers({}); setExamSubmitted(false); setScreen("exam"); window.scrollTo({ top: 0, behavior: "smooth" })
+  }
+  function markDone() {
+    setProgress((previous) => ({ ...previous, done: previous.done.includes(current.id) ? previous.done : [...previous.done, current.id], last: index, started: true }))
+    setNotice("درس تکمیل و پیشرفتت ذخیره شد.")
+  }
+  function updateProject(id: string, field: "idea" | "notes", value: string) {
+    setProjectDrafts((previous) => ({ ...previous, [id]: { idea: previous[id]?.idea ?? "", notes: previous[id]?.notes ?? "", [field]: value } }))
+    setSaveNotice("تغییرات پروژه به‌صورت خودکار ذخیره می‌شوند.")
+  }
+  async function copyText(value: string) {
+    try { await navigator.clipboard.writeText(value); setSaveNotice(`کد ${value} کپی شد.`) } catch { setSaveNotice("اجازهٔ کپی در مرورگر داده نشد؛ کد را دستی انتخاب کن.") }
+  }
+  function submitExam() {
+    const score = chapterExams[examChapter].reduce((total, question, questionIndex) => total + (examAnswers[questionIndex] === question.answer ? 1 : 0), 0)
+    setProgress((previous) => ({ ...previous, scores: { ...previous.scores, [String(examChapter)]: score } }))
+    setExamSubmitted(true)
+  }
   const filtered = chapters.map((chapter, chapterIndex) => ({ chapter, chapterIndex, matches: chapter.lessons.map((lesson, lessonIndex) => ({ lesson, lessonIndex })).filter(({ lesson }) => `${lesson.title} ${lesson.focus}`.toLocaleLowerCase().includes(search.trim().toLocaleLowerCase())) })).filter(({ matches }) => matches.length)
 
   return <div className="foundations-page ad-academy-page" dir="rtl">
-    <header className="foundations-top"><button className="foundation-back" onClick={screen === "lesson" ? () => setScreen("overview") : onBack}>← {screen === "lesson" ? "بازگشت به نقشهٔ راه" : "بازگشت به آکادمی‌ها"}</button><div className="foundation-brand"><span>FAD</span><small>آموزش طراحی</small></div><span className="foundation-top-label">مسیر یادگیری · طراحی تبلیغاتی</span></header>
-    {screen === "overview" ? <div className="foundations-wrap">
+    <header className="foundations-top"><button className="foundation-back" onClick={screen === "overview" ? onBack : () => setScreen("overview")}>← {screen === "overview" ? "بازگشت به آکادمی‌ها" : "بازگشت به نقشهٔ راه"}</button><div className="foundation-brand"><span>FAD</span><small>آموزش طراحی</small></div><span className="foundation-top-label">مسیر یادگیری · طراحی تبلیغاتی</span></header>
+
+    {screen === "overview" && <div className="foundations-wrap">
       <section className="foundation-hero ad-hero"><div><span className="foundation-eyebrow">آکادمی پروژه‌محور · از پیام تا کمپین</span><h1>طراحی <em>تبلیغاتی</em></h1><p>برای رسانه‌های چاپی و دیجیتال تبلیغاتی بساز که پیام را سریع منتقل کند، مخاطب را بشناسد و به اقدام روشن برسد.</p><div className="foundation-meta"><span>۹ فصل</span><span>{lessons.length} درس</span><span>مبتدی تا پیشرفته</span></div></div><AdArtwork/></section>
       <div className="foundation-progress-card"><div><b>پیشرفت دوره</b><span>{progress.done.length} از {lessons.length} درس · {percent}٪</span></div><div className="foundation-track"><i style={{ width: `${percent}%` }}/></div>{progress.started && <button className="brand-resume" onClick={() => openLesson(progress.last)}>ادامه از آخرین درس ←</button>}</div>
-      <section className="ad-intro"><div><span>یادگیری با خروجی واقعی</span><h2>از شناخت مخاطب تا طراحی کمپین</h2><p>در این مسیر هدف تبلیغ را به پیام، تصویر و چیدمان تبدیل می‌کنی؛ سپس خروجی را برای پوستر، بنر، شبکهٔ اجتماعی، چاپ و کمپین آماده می‌سازی. هر پروژه با مخاطب و شرایط انتشار واقعی سنجیده می‌شود.</p></div><AdArtwork variant={2}/></section>
-      <div className="brand-path-heading"><div><span>قالب‌های پروژه</span><h2>در چه رسانه‌هایی طراحی می‌کنی؟</h2></div><small>هر قالب نیاز ارتباطی و محدودیت اجرایی خودش را دارد.</small></div><div className="ad-project-types">{projects.map((project, i) => <div key={project}><span>{["▧", "▤", "▦", "◇", "▥", "✳"][i]}</span><b>{project}</b><small>{["چاپی", "دیجیتال", "اجتماعی", "محصول", "چاپی و محیطی", "چند‌رسانه‌ای"][i]}</small><AdArtwork variant={i}/></div>)}</div>
+
+      <div className="ad-section-heading"><div><span>نمونه‌های اختصاصی</span><h2>گالری طراحی تبلیغاتی</h2><p>تصاویر تولیدشده برای همین آکادمی؛ متن تبلیغاتی جداگانه و با کدنویسی روی طرح قرار می‌گیرد.</p></div></div>
+      <div className="ad-filter-row" aria-label="دسته‌بندی گالری">{galleryCategories.map((category) => <button key={category} className={galleryCategory === category ? "active" : ""} onClick={() => setGalleryCategory(category)}>{category}</button>)}</div>
+      <div className="ad-gallery-grid">{matchingGallery.map((item) => <button className={`ad-gallery-card ${item.file === "poster-gallery.png" ? "ad-gallery-card-poster" : ""}`} key={item.category} onClick={() => setSelectedImage(item)}><SpritePhoto file={item.file} col={item.col} row={item.row} alt={item.alt}/><span><small>{item.category}</small><b>{item.title}</b><i>نمایش بزرگ ←</i></span></button>)}</div>
+
+      <div className="ad-section-heading"><div><span>تمرین با Brief واقعی</span><h2>شش پروژهٔ کاربردی</h2><p>ایده و یادداشت هر پروژه در همین مرورگر ذخیره می‌شود.</p></div></div>
+      <div className="ad-project-grid">{projectBriefs.map((project) => <article className="ad-project-card" key={project.id}><SpritePhoto file="project-contact-sheet.png" col={project.image % 3} row={Math.floor(project.image / 3)} alt={project.alt}/><div className="ad-project-body"><span className="ad-project-number">Brief تمرین · {String(projectBriefs.indexOf(project) + 1).padStart(2, "0")}</span><h3>{project.title}</h3><dl><dt>هدف تبلیغ</dt><dd>{project.goal}</dd><dt>مخاطب</dt><dd>{project.audience}</dd><dt>پیام اصلی</dt><dd>{project.message}</dd><dt>سبک بصری</dt><dd>{project.style}</dd><dt>خروجی مورد انتظار</dt><dd>{project.deliverable}</dd></dl><label>ایدهٔ تو<textarea value={projectDrafts[project.id]?.idea ?? ""} onChange={(event) => updateProject(project.id, "idea", event.target.value)} placeholder="ایده یا تیتر پیشنهادی را بنویس…"/></label><label>یادداشت طراحی<textarea value={projectDrafts[project.id]?.notes ?? ""} onChange={(event) => updateProject(project.id, "notes", event.target.value)} placeholder="مخاطب، چیدمان، رنگ و تصمیم‌ها…"/></label><span className="ad-saved-note">ذخیرهٔ خودکار روی همین مرورگر</span></div></article>)}</div>
+
+      <div className="ad-section-heading"><div><span>کارگاه کوچک طراحی</span><h2>ابزارهای تعاملی</h2><p>مقادیر را تغییر بده؛ ابزارها در خود صفحه نتیجه را نشان می‌دهند.</p></div></div>
+      <div className="ad-tools-grid">
+        <section className="ad-tool-card"><span className="ad-tool-step">۰۱</span><h3>انتخاب ابعاد</h3><label>قالب خروجی<select value={formatId} onChange={(event) => setFormatId(event.target.value)}>{designFormats.map((format) => <option key={format.id} value={format.id}>{format.title}</option>)}</select></label><div className="ad-format-result"><b>{selectedFormat.width} × {selectedFormat.height} {selectedFormat.unit}</b><p>{selectedFormat.note}</p></div></section>
+        <section className="ad-tool-card"><span className="ad-tool-step">۰۲</span><h3>پالت رنگ هماهنگ</h3><label className="ad-color-input">رنگ اصلی برند<input type="color" value={brandColor} onChange={(event) => setBrandColor(event.target.value)}/><code>{brandColor.toUpperCase()}</code></label><div className="ad-palette">{generatedPalette.map((color, colorIndex) => <button key={`${color}-${colorIndex}`} style={{ backgroundColor: color }} title={`${color}؛ برای کپی کلیک کن`} onClick={() => copyText(color)}><span>{color.toUpperCase()}</span><small>کپی</small></button>)}</div><small>رنگ‌های مکمل و مشابه به‌صورت محاسباتی پیشنهاد شده‌اند.</small></section>
+        <section className="ad-tool-card"><span className="ad-tool-step">۰۳</span><h3>بررسی کنتراست متن</h3><label className="ad-color-input">رنگ متن<input type="color" value={textColor} onChange={(event) => setTextColor(event.target.value)}/><code>{textColor.toUpperCase()}</code></label><label className="ad-color-input">رنگ زمینه<input type="color" value={backgroundColor} onChange={(event) => setBackgroundColor(event.target.value)}/><code>{backgroundColor.toUpperCase()}</code></label><div className="ad-contrast-preview" style={{ color: textColor, backgroundColor }}><b>نمونهٔ خوانایی متن</b><span>عنوان و متن روی این زمینه</span></div><p className="ad-contrast-result">نسبت کنتراست <b>{ratio.toFixed(2)}:1</b> · {ratio >= 4.5 ? "مناسب متن معمولی (AA)" : ratio >= 3 ? "مناسب متن درشت (AA)؛ برای متن معمولی تقویت شود" : "کمتر از معیار AA؛ رنگ‌ها را تغییر بده"}</p></section>
+        <section className="ad-tool-card"><span className="ad-tool-step">۰۴</span><h3>چک‌لیست پیش از انتشار</h3><div className="ad-checklist">{["پیام اصلی در چند ثانیه فهمیده می‌شود", "متن در اندازهٔ واقعی خواناست", "تصویر و ادعا با محصول واقعی تطبیق دارد", "مجوز تصویر و اطلاعات تماس بررسی شده", "ابعاد و فرمت خروجی با رسانه هماهنگ است"].map((item, itemIndex) => <label key={item}><input type="checkbox" checked={checklist[itemIndex]} onChange={(event) => setChecklist((previous) => previous.map((checked, i) => i === itemIndex ? event.target.checked : checked))}/>{item}</label>)}</div><small>{checklist.filter(Boolean).length} از ۵ مورد بررسی شده · وضعیت ذخیره می‌شود</small></section>
+      </div>
+      {saveNotice && <p className="foundation-notice" role="status">{saveNotice}</p>}
+
       <div className="brand-path-heading"><div><span>نقشهٔ یادگیری</span><h2>از آشنایی تا پروژهٔ نهایی</h2></div><label className="ad-search">جست‌وجو در درس‌ها <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="مثلاً پوستر یا تایپوگرافی"/></label></div>
-      <div className="brand-chapter-grid">{filtered.map(({ chapter, chapterIndex, matches }) => <section className="brand-chapter-card" key={chapter.title}><div className="brand-chapter-card-head"><span>{String(chapterIndex + 1).padStart(2, "0")}</span><div><small>{chapter.level} · {matches.length} درس</small><h3>{chapter.title}</h3></div><b>{chapter.lessons.filter((_, lessonIndex) => progress.done.includes(`${chapterIndex}-${lessonIndex}`)).length}/{chapter.lessons.length}</b></div><p>{chapter.intro}</p><div className="brand-chapter-lessons">{matches.map(({ lesson, lessonIndex }) => { const globalIndex = lessons.findIndex((item) => item.id === `${chapterIndex}-${lessonIndex}`); return <button key={lesson.title} onClick={() => openLesson(globalIndex)}><span>{progress.done.includes(`${chapterIndex}-${lessonIndex}`) ? "✓" : String(lessonIndex + 1).padStart(2, "0")}</span><b>{lesson.title}</b><i>←</i></button> })}</div></section>)}</div>
+      <div className="brand-chapter-grid">{filtered.map(({ chapter, chapterIndex, matches }) => <section className="brand-chapter-card" key={chapter.title}><div className="brand-chapter-card-head"><span>{String(chapterIndex + 1).padStart(2, "0")}</span><div><small>{chapter.level} · {matches.length} درس</small><h3>{chapter.title}</h3></div><b>{chapter.lessons.filter((_, lessonIndex) => progress.done.includes(`${chapterIndex}-${lessonIndex}`)).length}/{chapter.lessons.length}</b></div><p>{chapter.intro}</p><div className="brand-chapter-lessons">{matches.map(({ lesson, lessonIndex }) => { const globalIndex = lessons.findIndex((item) => item.id === `${chapterIndex}-${lessonIndex}`); return <button key={lesson.title} onClick={() => openLesson(globalIndex)}><span>{progress.done.includes(`${chapterIndex}-${lessonIndex}`) ? "✓" : String(lessonIndex + 1).padStart(2, "0")}</span><b>{lesson.title}</b><i>←</i></button> })}</div><div className="ad-chapter-exam-row"><span>{progress.scores[String(chapterIndex)] !== undefined ? `آخرین نمرهٔ آزمون: ${progress.scores[String(chapterIndex)]} از ۳` : "آزمون پایان فصل · ۳ پرسش"}</span><button onClick={() => openExam(chapterIndex)}>شروع آزمون ←</button></div></section>)}</div>
       <section className="brand-capstone ad-capstone"><span>پروژه‌های پایانی</span><h2>پنج خروجی برای یک کمپین منسجم</h2><p>پوستر، بنر فروش، مجموعهٔ پست و استوری، تراکت و کمپین یک برند فرضی را با یک Brief مشترک بساز؛ سپس هرکدام را با اندازه و رسانهٔ واقعی بازبینی کن.</p><button onClick={() => openLesson(lessons.findIndex((item) => item.chapterIndex === 8))}>شروع پروژهٔ نهایی ←</button></section>
-    </div> : <div className="foundations-wrap brand-lesson-wrap"><div className="brand-learning-layout"><aside className="foundation-sidebar brand-sidebar"><div className="foundation-sidebar-title"><div><b>مسیر یادگیری</b><small>طراحی تبلیغاتی · {percent}٪</small></div><span>{progress.done.length}/{lessons.length}</span></div><div className="foundation-track"><i style={{ width: `${percent}%` }}/></div><nav className="foundation-lessons" aria-label="فهرست درس‌های طراحی تبلیغاتی">{chapters.map((chapter, chapterIndex) => <div key={chapter.title}><small className="brand-nav-chapter">فصل {chapterIndex + 1} · {chapter.title}</small>{chapter.lessons.map((lesson, lessonIndex) => { const lessonIndexGlobal = lessons.findIndex((item) => item.id === `${chapterIndex}-${lessonIndex}`); return <button key={lesson.title} className={`foundation-lesson-link ${index === lessonIndexGlobal ? "selected" : ""}`} onClick={() => openLesson(lessonIndexGlobal)}><span className="foundation-step">{progress.done.includes(`${chapterIndex}-${lessonIndex}`) ? "✓" : String(lessonIndex + 1).padStart(2, "0")}</span><span><b>{lesson.title}</b><small>{chapter.level}</small></span></button> })}</div>)}</nav></aside>
-      <main className="foundation-content"><div className="foundation-breadcrumb">آکادمی‌ها <span>›</span> طراحی تبلیغاتی <span>›</span> فصل {current.chapterIndex + 1} · درس {index + 1}</div><article className="foundation-article"><div className="foundation-article-head"><span className="foundation-chip ad-chip">{current.chapter.level} · فصل {current.chapterIndex + 1}</span><span className="foundation-duration">درس {index + 1} از {lessons.length}</span></div><h2>{current.lesson.title}</h2><p className="foundation-intro">{current.lesson.focus}</p><AdArtwork variant={current.chapterIndex + current.lessonIndex}/><section className="foundation-section"><h3>مفهوم و کاربرد</h3><p>{current.chapter.intro}</p><p>{current.lesson.focus}</p></section><section className="foundation-section"><h3>مراحل اجرا</h3><ol>{current.lesson.steps.map((step) => <li key={step}>{step}</li>)}</ol></section><div className="brand-example-pair"><div className="brand-example-good"><b>✓ نمونهٔ درست</b><p>{current.lesson.good}</p></div><div className="brand-example-bad"><b>× نمونهٔ نادرست</b><p>{current.lesson.bad}</p></div></div><div className="foundation-takeaway ad-takeaway"><b>نکتهٔ حرفه‌ای</b><p>{current.lesson.tip}</p></div><div className="foundation-exercise"><div><span>تمرین عملی</span><h3>حالا نوبت توست</h3></div><p>{current.lesson.exercise}</p></div><div className="brand-summary"><b>جمع‌بندی درس</b><p>{current.lesson.focus} معیار بازبینی نهایی، وضوح پیام در رسانهٔ واقعی است.</p></div><section className="foundation-quiz"><div className="foundation-quiz-head"><div><span>مرور یادگیری</span><h3>آزمون کوتاه</h3></div></div><div className="foundation-question"><b>{current.lesson.quiz.q}</b><div className="foundation-choices">{current.lesson.quiz.choices.map((choice, choiceIndex) => <button key={choice} className={answer === choiceIndex ? (choiceIndex === current.lesson.quiz.answer ? "correct" : "incorrect") : ""} onClick={() => setAnswer(choiceIndex)}>{choice}</button>)}</div>{answer !== null && <p className={answer === current.lesson.quiz.answer ? "quiz-correct" : "quiz-incorrect"}>{answer === current.lesson.quiz.answer ? "پاسخ درست است. " : "پاسخ درست نیست. "}{current.lesson.quiz.why}</p>}</div></section>{notice && <p className="foundation-notice" role="status">{notice}</p>}<div className="foundation-footer-actions"><button className="foundation-prev" disabled={index === 0} onClick={() => openLesson(index - 1)}>← درس قبلی</button><button className="foundation-done" onClick={markDone}>{progress.done.includes(current.id) ? "✓ درس تکمیل شده" : "علامت‌گذاری به‌عنوان تکمیل‌شده"}</button><button className="foundation-next" disabled={index === lessons.length - 1} onClick={() => openLesson(index + 1)}>درس بعدی ←</button></div></article></main></div></div>}
+    </div>}
+
+    {screen === "lesson" && <div className="foundations-wrap brand-lesson-wrap"><div className="brand-learning-layout"><aside className="foundation-sidebar brand-sidebar"><div className="foundation-sidebar-title"><div><b>مسیر یادگیری</b><small>طراحی تبلیغاتی · {percent}٪</small></div><span>{progress.done.length}/{lessons.length}</span></div><div className="foundation-track"><i style={{ width: `${percent}%` }}/></div><nav className="foundation-lessons" aria-label="فهرست درس‌های طراحی تبلیغاتی">{chapters.map((chapter, chapterIndex) => <div key={chapter.title}><small className="brand-nav-chapter">فصل {chapterIndex + 1} · {chapter.title}</small>{chapter.lessons.map((lesson, lessonIndex) => { const lessonIndexGlobal = lessons.findIndex((item) => item.id === `${chapterIndex}-${lessonIndex}`); return <button key={lesson.title} className={`foundation-lesson-link ${index === lessonIndexGlobal ? "selected" : ""}`} onClick={() => openLesson(lessonIndexGlobal)}><span className="foundation-step">{progress.done.includes(`${chapterIndex}-${lessonIndex}`) ? "✓" : String(lessonIndex + 1).padStart(2, "0")}</span><span><b>{lesson.title}</b><small>{chapter.level}</small></span></button> })}</div>)}</nav></aside>
+      <main className="foundation-content"><div className="foundation-breadcrumb">آکادمی‌ها <span>›</span> طراحی تبلیغاتی <span>›</span> فصل {current.chapterIndex + 1} · درس {index + 1}</div><article className="foundation-article"><div className="foundation-article-head"><span className="foundation-chip ad-chip">{current.chapter.level} · فصل {current.chapterIndex + 1}</span><span className="foundation-duration">درس {index + 1} از {lessons.length}</span></div><h2>{current.lesson.title}</h2><p className="foundation-intro">{current.lesson.focus}</p><LessonVisual chapterIndex={current.chapterIndex} title={current.lesson.title}/><section className="foundation-section"><h3>مفهوم و کاربرد</h3><p>{current.chapter.intro}</p><p>{current.lesson.focus}</p></section><section className="foundation-section"><h3>مراحل اجرا</h3><ol>{current.lesson.steps.map((step) => <li key={step}>{step}</li>)}</ol></section><div className="brand-example-pair"><div className="brand-example-good"><b>✓ نمونهٔ درست</b><p>{current.lesson.good}</p></div><div className="brand-example-bad"><b>× نمونهٔ نادرست</b><p>{current.lesson.bad}</p></div></div><div className="foundation-takeaway ad-takeaway"><b>نکتهٔ حرفه‌ای</b><p>{current.lesson.tip}</p></div><div className="foundation-exercise"><div><span>تمرین عملی</span><h3>حالا نوبت توست</h3></div><p>{current.lesson.exercise}</p></div><div className="brand-summary"><b>جمع‌بندی درس</b><p>{current.lesson.focus} معیار بازبینی نهایی، وضوح پیام در رسانهٔ واقعی است.</p></div><section className="foundation-quiz"><div className="foundation-quiz-head"><div><span>مرور یادگیری</span><h3>آزمون کوتاه</h3></div></div><div className="foundation-question"><b>{current.lesson.quiz.q}</b><div className="foundation-choices">{current.lesson.quiz.choices.map((choice, choiceIndex) => <button key={choice} className={answer === choiceIndex ? (choiceIndex === current.lesson.quiz.answer ? "correct" : "incorrect") : ""} onClick={() => setAnswer(choiceIndex)}>{choice}</button>)}</div>{answer !== null && <p className={answer === current.lesson.quiz.answer ? "quiz-correct" : "quiz-incorrect"}>{answer === current.lesson.quiz.answer ? "پاسخ درست است. " : "پاسخ درست نیست. "}{current.lesson.quiz.why}</p>}</div></section>{notice && <p className="foundation-notice" role="status">{notice}</p>}<div className="foundation-footer-actions"><button className="foundation-prev" disabled={index === 0} onClick={() => openLesson(index - 1)}>← درس قبلی</button><button className="foundation-done" onClick={markDone}>{progress.done.includes(current.id) ? "✓ درس تکمیل شده" : "علامت‌گذاری به‌عنوان تکمیل‌شده"}</button><button className="foundation-next" disabled={index === lessons.length - 1} onClick={() => openLesson(index + 1)}>درس بعدی ←</button></div></article></main></div></div>}
+
+    {screen === "exam" && <div className="foundations-wrap ad-exam-page"><section className="ad-exam-card"><span>آزمون فصل {examChapter + 1} · {chapters[examChapter].level}</span><h1>{chapters[examChapter].title}</h1><p>برای ثبت نمره به هر سه پرسش پاسخ بده.</p>{chapterExams[examChapter].map((question, questionIndex) => <div className="ad-exam-question" key={question.q}><b>{questionIndex + 1}. {question.q}</b>{question.choices.map((choice, choiceIndex) => <label key={choice} className={examAnswers[questionIndex] === choiceIndex ? "selected" : ""}><input type="radio" name={`exam-${examChapter}-${questionIndex}`} checked={examAnswers[questionIndex] === choiceIndex} onChange={() => setExamAnswers((previous) => ({ ...previous, [questionIndex]: choiceIndex }))}/>{choice}</label>)}{examSubmitted && <p className={examAnswers[questionIndex] === question.answer ? "quiz-correct" : "quiz-incorrect"}>{examAnswers[questionIndex] === question.answer ? "پاسخ درست است. " : `پاسخ درست: ${question.choices[question.answer]} — `}{question.why}</p>}</div>)}{examSubmitted && <div className="ad-exam-score">نمرهٔ تو: {chapterExams[examChapter].reduce((total, question, questionIndex) => total + (examAnswers[questionIndex] === question.answer ? 1 : 0), 0)} از ۳ · ذخیره شد</div>}<div className="ad-exam-actions"><button onClick={() => setScreen("overview")}>بازگشت به فصل‌ها</button><button disabled={Object.keys(examAnswers).length !== chapterExams[examChapter].length} onClick={submitExam}>{examSubmitted ? "ثبت دوبارهٔ پاسخ‌ها" : "ثبت پاسخ‌ها و دیدن نمره"}</button></div></section></div>}
+
+    {selectedImage && <div className="ad-lightbox" role="presentation" onClick={() => setSelectedImage(null)}><div className="ad-lightbox-panel" role="dialog" aria-modal="true" aria-label={selectedImage.title} onClick={(event) => event.stopPropagation()}><button aria-label="بستن تصویر" onClick={() => setSelectedImage(null)}>×</button><SpritePhoto file={selectedImage.file} col={selectedImage.col} row={selectedImage.row} alt={selectedImage.alt} className="ad-photo-large"/><div><small>{selectedImage.category}</small><h2>{selectedImage.title}</h2><p>{selectedImage.alt}</p></div></div></div>}
   </div>
 }
